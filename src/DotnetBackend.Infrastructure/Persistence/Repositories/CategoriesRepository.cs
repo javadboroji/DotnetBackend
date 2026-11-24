@@ -1,4 +1,7 @@
 using DotnetBackend.Application.Categories;
+using DotnetBackend.Application.Categories.Dtos;
+using DotnetBackend.Application.Common.Pagination;
+using DotnetBackend.Application.Common.Pagnation;
 using DotnetBackend.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,9 +14,34 @@ public class CategoryRepository : ICategoriesRepository
     {
         _context = context;
     }
-    public async Task<List<Category>> GetAllAsync()
+    public async Task<PagedResult<Category>> GetAllAsync(PageRequest request ,CategoryFilterRequest filters)
     {
-        return await _context.Categories.ToListAsync();
+        var query = _context.Categories.AsQueryable();
+
+        if (!string.IsNullOrEmpty(filters.name))
+        {
+            query = query.Where(c => c.Name.Contains(filters.name));
+        }
+
+        if (filters.isActive.HasValue)
+        {
+            query = query.Where(c => c.IsActive == filters.isActive);
+        }
+
+        var totalCount = await query.CountAsync();
+
+        var items = await query
+            .Skip((request.Page - 1) * request.PageSize)
+            .Take(request.PageSize)
+            .ToListAsync();
+
+        return new PagedResult<Category>
+        {
+            Items = items,
+            Page = request.Page,
+            PageSize = request.PageSize,
+            TotalCount = totalCount
+        };
     }
 
     public async Task<Category?> GetByIdAsync(Guid id)

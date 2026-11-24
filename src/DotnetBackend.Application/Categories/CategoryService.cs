@@ -1,6 +1,8 @@
 
 
 using DotnetBackend.Application.Categories.Dtos;
+using DotnetBackend.Application.Common.Pagination;
+using DotnetBackend.Application.Common.Pagnation;
 using DotnetBackend.Domain.Entities;
 
 namespace DotnetBackend.Application.Categories;
@@ -31,4 +33,24 @@ public class CategoryService
     {
         return await _categoryRepository.GetByIdAsync(id);
     }
+
+    public async Task<PagedResult<CategoryDto>> GetAllAsync(PageRequest request, CategoryFilterRequest filters)
+    {
+        var categories = await _categoryRepository.GetAllAsync(request ,filters);
+
+        return new PagedResult<CategoryDto>
+        {
+            Items = categories.Items.Select(category => new CategoryDto
+            {
+                Id = category.Id,
+                Name = category.Name,
+                Description = category.Description
+            }).ToList(),
+            Page = categories.Page,
+            PageSize = categories.PageSize,
+            TotalCount = categories.TotalCount
+        };
+    }
+
+
 }

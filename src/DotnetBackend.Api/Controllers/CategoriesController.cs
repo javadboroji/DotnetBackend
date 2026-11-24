@@ -1,6 +1,9 @@
 
+using DotnetBackend.Api.Common.Responses;
 using DotnetBackend.Application.Categories;
 using DotnetBackend.Application.Categories.Dtos;
+using DotnetBackend.Application.Common.Pagination;
+using DotnetBackend.Application.Common.Pagnation;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DotnetBackend.Api.Controllers;
@@ -14,6 +17,15 @@ public class CategoriesController : ControllerBase
     public CategoriesController(CategoryService categoryService)
     {
         _categoryService = categoryService;
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<ApiResponse<PagedResult<CategoryDto>>>> GetAll([FromQuery] PageRequest request,[FromQuery] CategoryFilterRequest filters)
+    {
+        var categories = await _categoryService.GetAllAsync(request, filters);
+        return Ok(
+            ApiResponse<PagedResult<CategoryDto>>.Ok(categories, "Categories retrieved successfully.")
+        );
     }
 
     [HttpPost]

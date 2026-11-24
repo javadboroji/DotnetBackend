@@ -62,7 +62,7 @@ public class ProductService
     {
         var category = await _CategoryRepository.GetByIdAsync(request.CategoryId);
         if (category is null)
-            throw new ArgumentException("Category not found.");
+            throw new NotFoundException("Category not found.");
 
         if (!category.IsActive)
             throw new InvalidOperationException("Category is inactive.");
