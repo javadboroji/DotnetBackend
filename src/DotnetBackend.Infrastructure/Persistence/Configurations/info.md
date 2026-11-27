@@ -8,3 +8,10 @@ builder.Property(x => x.Price)
     .HasPrecision(18, 2);
 # DeleteBehavior.Restrict
 اجازه نمی‌دهد دسته‌بندی‌ای که محصول دارد، به‌صورت فیزیکی حذف شود.
+
+# hasIndex 
+ایندکس مثل فهرست انتهای کتاب است. وقتی کاربری می‌خواهد نقشی را بر اساس Name جستجو کند، دیتابیس مجبور نیست کل جدول را بگردد و سریع‌تر نتیجه را پیدا می‌کند. این باعث افزایش چشمگیر سرعت جستجو می‌شود
+# Migration
+dotnet ef migrations add AddIdentityEntities --project src/DotnetBackend.Infrastructure --startup-project src/DotnetBackend.Api --output-dir Persistence/Migrations
+
+dotnet ef database update --project src/DotnetBackend.Infrastructure --startup-project src/DotnetBackend.Api

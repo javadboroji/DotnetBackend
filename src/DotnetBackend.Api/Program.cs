@@ -4,6 +4,9 @@ using Microsoft.EntityFrameworkCore;
 using DotnetBackend.Infrastructure.Persistence.Repositories;
 using DotnetBackend.Application.Categories;
 using DotnetBackend.Api.Common.Exceptions;
+using DotnetBackend.Application.Identity.Interfaces;
+using Microsoft.AspNetCore.Identity;
+using DotnetBackend.Domain.Entities;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -13,13 +16,15 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 );
 builder.Services.AddScoped<IProductsRepository, ProductRepository>();
 builder.Services.AddScoped<ICategoriesRepository, CategoryRepository>();
-
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 
 
 
 // Add services to the container.
 builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<CategoryService>();
+builder.Services.AddScoped<IdentityService>();
 
 
 
