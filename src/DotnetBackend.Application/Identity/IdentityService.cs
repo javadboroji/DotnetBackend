@@ -9,12 +9,17 @@ public class IdentityService
     private readonly IUserRepository _userRepository;
     private readonly IPasswordHasher<User> _passwordHasher;
 
+    private readonly IJwtTokenService _jwtTokenService;
+
     public IdentityService(
         IUserRepository userRepository,
-        IPasswordHasher<User> passwordHasher)
+        IPasswordHasher<User> passwordHasher,
+         IJwtTokenService jwtTokenService)
     {
         _userRepository = userRepository;
         _passwordHasher = passwordHasher;
+        _jwtTokenService = jwtTokenService;
+
     }
 
     public async Task<Guid> RegisterUserAsync(RegisterRequestDto request)
@@ -60,11 +65,15 @@ public class IdentityService
 
             await _userRepository.UpdateAsync(existingUser);
         }
+        var tokenResult = _jwtTokenService.GenerateToken(existingUser);
+
         var response = new LoginResponseDto
         {
             FirstName = existingUser.FirstName,
             LastName = existingUser.LastName,
-            Email = existingUser.Email
+            Email = existingUser.Email,
+            AccessToken = tokenResult.AccessToken,
+            ExpiresAt = tokenResult.ExpiresAt
         };
 
         return response;
