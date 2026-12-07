@@ -25,5 +25,22 @@ public class RoleConfiguration : IEntityTypeConfiguration<Role>
 
         builder.Property(x => x.CreatedAt)
             .IsRequired();
+
+        builder.HasData(
+           new 
+           {
+               Id = Guid.Parse("11111111-1111-1111-1111-111111111111"),
+               Name = "Admin",
+               Description = "System Administrator",
+               CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+           },
+           new 
+           {
+               Id = Guid.Parse("22222222-2222-2222-2222-222222222222"),
+               Name = "Customer",
+               Description = "Default Customer Role",
+               CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+           }
+       );
     }
 }

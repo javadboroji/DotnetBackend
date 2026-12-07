@@ -12,6 +12,8 @@ public class Role
 
     public ICollection<UserRole> UserRoles { get; private set; } = new List<UserRole>();
 
+    public ICollection<RolePermission> RolePermissions { get; private set; }
+    = new List<RolePermission>();
     private Role() { } // For EF Core
 
     public Role(string name, string? description = null)

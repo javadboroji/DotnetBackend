@@ -3,6 +3,7 @@ using DotnetBackend.Application.Common.Pagination;
 using DotnetBackend.Application.Common.Pagnation;
 using DotnetBackend.Application.Products;
 using DotnetBackend.Application.Products.Dtos;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DotnetBackend.Api.Controllers;
@@ -37,6 +38,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Policy = "Product.Create")]
     public async Task<IActionResult> Create([FromBody] CreateProductRequestDto request)
     {
         var productId = await _productService.CreateAsync(request);
@@ -63,6 +65,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpDelete("{id:guid}")]
+    [Authorize(Policy = "Product.Delete")]
     public async Task<IActionResult> Deactivate(Guid id)
     {
         var deactivated = await _productService.DeactivateAsync(id);
