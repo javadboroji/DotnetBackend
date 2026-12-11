@@ -29,13 +29,14 @@ builder.Services.AddScoped<ICategoriesRepository, CategoryRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<IRoleRepository, RoleRepository>();
+builder.Services.AddScoped<IInventoryRepository, InventoryRepository>();
 
 
 // Add services to the container.
 builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<CategoryService>();
 builder.Services.AddScoped<IdentityService>();
-
+builder.Services.AddScoped<InventoryService>();
 
 //authoriazation
 builder.Services.AddSingleton<

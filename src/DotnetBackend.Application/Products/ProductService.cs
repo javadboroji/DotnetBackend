@@ -19,9 +19,9 @@ public class ProductService
         _CategoryRepository = CategoryRepository;
     }
 
-    public async Task<PagedResult<ProductResponseDto>> GetAllAsync(PageRequest request,ProductFilterRequest filter)
+    public async Task<PagedResult<ProductResponseDto>> GetAllAsync(PageRequest request, ProductFilterRequest filter)
     {
-        var products = await _ProductsRepository.GetAllProductAsync(request,filter);
+        var products = await _ProductsRepository.GetAllProductAsync(request, filter);
 
         return new PagedResult<ProductResponseDto>
         {
@@ -73,7 +73,10 @@ public class ProductService
             request.CategoryId,
             request.Description
         );
+        var inventory = new DotnetBackend.Domain.Entities.Inventory();
 
+        product.SetInventory(new DotnetBackend.Domain.Entities.Inventory());
+        
         await _ProductsRepository.AddAsync(product);
 
         return product.Id;

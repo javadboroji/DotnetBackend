@@ -15,3 +15,7 @@ builder.Property(x => x.Price)
 dotnet ef migrations add AddIdentityEntities --project src/DotnetBackend.Infrastructure --startup-project src/DotnetBackend.Api --output-dir Persistence/Migrations
 
 dotnet ef database update --project src/DotnetBackend.Infrastructure --startup-project src/DotnetBackend.Api
+# isuue
+ -refresh-token
+ -cancel token
+ -louck use

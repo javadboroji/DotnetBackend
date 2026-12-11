@@ -40,6 +40,13 @@ public class Product
        ? null
        : description.Trim();
     }
+    public void SetInventory(Inventory inventory)
+    {
+        if (inventory is null)
+            throw new ArgumentNullException(nameof(inventory));
+
+        Inventory = inventory;
+    }
     public Guid Id { get; private set; } = Guid.NewGuid();
     public string Name { get; private set; }
 
@@ -48,7 +55,7 @@ public class Product
     public decimal Price { get; private set; }
 
     public bool IsActive { get; private set; } = true;
-
+    public Inventory Inventory { get; private set; } = null!;
 
     public void Deactivate()
     {
