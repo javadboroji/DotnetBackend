@@ -30,7 +30,7 @@ public class Cart
 
 
 
-    public void AddItem(  Guid productId, int quantity)
+    public void AddItem(Guid productId, int quantity)
     {
         var existingItem = _items.FirstOrDefault(i => i.ProductId == productId);
         if (existingItem is not null)
@@ -48,14 +48,16 @@ public class Cart
 
 
     }
-    public void RemoveItem(Guid productId)
+    public bool RemoveItem(Guid productId)
     {
-        var existingItem = _items.FirstOrDefault(i => i.ProductId == productId);
-        if (existingItem is not null)
-        {
-            _items.Remove(existingItem);
-            UpdatedAt = DateTime.UtcNow;
-        }
+        var item = _items.FirstOrDefault(item => item.ProductId == productId);
+
+        if (item is null)
+            return false;
+
+        _items.Remove(item);
+        UpdatedAt = DateTime.UtcNow;
+        return true;
     }
 
     public void Clear()
@@ -64,15 +66,16 @@ public class Cart
         UpdatedAt = DateTime.UtcNow;
     }
 
-    public void UpdateItemQuantity(Guid productId, int quantity)
+    public bool TryUpdateItemQuantity(Guid productId, int quantity)
     {
         var existingItem = _items.FirstOrDefault(i => i.ProductId == productId);
 
         if (existingItem is null)
-            throw new InvalidOperationException("Cart item not found.");
+            return false;
 
         existingItem.ChangeQuantity(quantity);
         UpdatedAt = DateTime.UtcNow;
+        return true;
     }
 
 }

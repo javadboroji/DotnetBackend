@@ -26,6 +26,8 @@ public class CartItem
         if (productId == Guid.Empty)
             throw new ArgumentException("ProductId cannot be empty.");
 
+        ValidateItemQuantity(quantity);
+
         CartId = cartId;
         ProductId = productId;
         Quantity = quantity;
