@@ -1,7 +1,6 @@
-using System.Security.Claims;
-using System.Text.Json;
-using System.Text.Json.Serialization;
+using DotnetBackend.Api.Common.Authorization;
 using DotnetBackend.Application.Carts;
+using DotnetBackend.Application.Carts.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,11 +11,6 @@ namespace DotnetBackend.Api.Controllers;
 [Route("api/cart")]
 public class CartController : ControllerBase
 {
-    private static readonly JsonSerializerOptions CartJsonOptions = new(JsonSerializerDefaults.Web)
-    {
-        ReferenceHandler = ReferenceHandler.IgnoreCycles
-    };
-
     private readonly CartService _cartService;
 
     public CartController(CartService cartService)
@@ -25,20 +19,20 @@ public class CartController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetCart(CancellationToken cancellationToken)
+    public async Task<ActionResult<CartResponseDto>> GetCart(CancellationToken cancellationToken)
     {
-        if (!TryGetUserId(out var userId))
+        if (!User.TryGetUserId(out var userId))
             return Unauthorized();
 
         var cart = await _cartService.GetCartAsync(userId, cancellationToken);
-        return new JsonResult(cart, CartJsonOptions);
+        return Ok(cart);
     }
 
     [HttpPost("items/{productId:guid}")]
     public async Task<IActionResult> AddItem(
         Guid productId, [FromBody] CartQuantityRequest request, CancellationToken cancellationToken)
     {
-        if (!TryGetUserId(out var userId))
+        if (!User.TryGetUserId(out var userId))
             return Unauthorized();
 
         await _cartService.AddItemToCartAsync(userId, productId, request.Quantity, cancellationToken);
@@ -49,7 +43,7 @@ public class CartController : ControllerBase
     public async Task<IActionResult> UpdateItemQuantity(
         Guid productId, [FromBody] CartQuantityRequest request, CancellationToken cancellationToken)
     {
-        if (!TryGetUserId(out var userId))
+        if (!User.TryGetUserId(out var userId))
             return Unauthorized();
 
         await _cartService.UpdateItemQuantityAsync(userId, productId, request.Quantity, cancellationToken);
@@ -59,17 +53,11 @@ public class CartController : ControllerBase
     [HttpDelete("items/{productId:guid}")]
     public async Task<IActionResult> RemoveItem(Guid productId, CancellationToken cancellationToken)
     {
-        if (!TryGetUserId(out var userId))
+        if (!User.TryGetUserId(out var userId))
             return Unauthorized();
 
         await _cartService.RemoveItemFromCartAsync(userId, productId, cancellationToken);
         return NoContent();
-    }
-
-    private bool TryGetUserId(out Guid userId)
-    {
-        return Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out userId)
-            && userId != Guid.Empty;
     }
 
     public sealed record CartQuantityRequest(int Quantity);

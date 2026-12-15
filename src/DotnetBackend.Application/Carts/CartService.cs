@@ -1,3 +1,4 @@
+using DotnetBackend.Application.Carts.Dtos;
 using DotnetBackend.Application.Common.Exceptions;
 using DotnetBackend.Application.Products;
 using DotnetBackend.Domain.Entities;
@@ -36,7 +37,9 @@ public class CartService
         }
         else
         {
-            cart.AddItem(productId, quantity);
+            var newItem = cart.AddItem(productId, quantity);
+            if (newItem is not null)
+                _cartRepository.AddItem(newItem);
         }
 
         await _cartRepository.SaveChangesAsync(cancellationToken);
@@ -66,12 +69,21 @@ public class CartService
 
     }
 
-    public async Task<Cart> GetCartAsync(Guid userId, CancellationToken cancellationToken = default)
+    public async Task<CartResponseDto> GetCartAsync(Guid userId, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var cart = await _cartRepository.GetByUserIdAsync(userId, cancellationToken);
         if (cart is null)
             throw new NotFoundException("Cart not found.");
-        return cart;
+
+        var items = cart.Items.Select(item => new CartItemResponseDto(
+            item.Id,
+            item.ProductId,
+            item.Product.Name,
+            item.Quantity,
+            item.Product.Price,
+            item.Product.IsActive)).ToArray();
+
+        return new CartResponseDto(cart.Id, cart.UserId, cart.CreatedAt, cart.UpdatedAt, items);
     }
 }

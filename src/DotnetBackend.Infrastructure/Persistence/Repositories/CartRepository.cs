@@ -18,6 +18,7 @@ public class CartRepository : ICartRepository
         return _context.Carts
             .AsTracking()
             .Include(cart => cart.Items)
+            .ThenInclude(item => item.Product)
             .SingleOrDefaultAsync(cart => cart.UserId == userId, cancellationToken);
     }
 
@@ -29,5 +30,10 @@ public class CartRepository : ICartRepository
     public Task SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         return _context.SaveChangesAsync(cancellationToken);
+    }
+
+    public void AddItem(CartItem item)
+    {
+        _context.Set<CartItem>().Add(item);
     }
 }

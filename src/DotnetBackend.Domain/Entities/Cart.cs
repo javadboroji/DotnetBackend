@@ -30,23 +30,20 @@ public class Cart
 
 
 
-    public void AddItem(Guid productId, int quantity)
+    public CartItem? AddItem(Guid productId, int quantity)
     {
         var existingItem = _items.FirstOrDefault(i => i.ProductId == productId);
-        if (existingItem is not null)
+        if (existingItem is not null && existingItem.Product.IsActive)
         {
             existingItem.IncreaseQuantity(quantity);
-        }
-        else
-        {
-            var cartItem = new CartItem(Id, productId, quantity);
-            _items.Add(cartItem);
+            UpdatedAt = DateTime.UtcNow;
+            return null;
         }
 
+        var cartItem = new CartItem(Id, productId, quantity);
+        _items.Add(cartItem);
         UpdatedAt = DateTime.UtcNow;
-
-
-
+        return cartItem;
     }
     public bool RemoveItem(Guid productId)
     {
