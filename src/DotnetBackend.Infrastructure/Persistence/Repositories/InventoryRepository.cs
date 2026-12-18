@@ -1,28 +1,23 @@
-﻿using DotnetBackend.Domain.Entities;
+﻿
+using DotnetBackend.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace DotnetBackend.Infrastructure.Persistence.Repositories;
 
-    public class InventoryRepository:IInventoryRepository
-    {
+public class InventoryRepository : IInventoryRepository
+{
     private readonly AppDbContext _context;
-    
+
     public InventoryRepository(AppDbContext context)
     {
         _context = context;
     }
 
-    public async Task<Inventory?> GetByProductIdAsync(Guid productId)
+    public Task<Inventory?> GetByProductIdAsync(Guid productId, CancellationToken cancellationToken = default)
     {
-        return await _context.Inventories.FirstOrDefaultAsync(i => i.ProductId == productId);
+        return _context.Inventories
+            .FirstOrDefaultAsync(i => i.ProductId == productId, cancellationToken);
     }
 
-    public async Task UpdateAsync(Inventory inventory)
-    {
-        await _context.SaveChangesAsync();
-    }
+  
 }
-

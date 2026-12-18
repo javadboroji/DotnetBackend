@@ -31,3 +31,9 @@ _ Fluent :
         .HasMaxLength(200);
 # Eccomerce Flow
 _ Catalog → Identity → Inventory → Cart → Orders → Payments
+# AsNoTracking
+AsNoTracking() = "فقط بخوان، پیگیری نکن"
+
+در متد GetByUserIdAsync که فقط برای خواندن سفارش‌های یک کاربر است، استفاده از AsNoTracking() یک بهینه‌سازی استاندارد و توصیه‌شده است. ✅
+اگر AsNoTracking() را همراه Include استفاده کنی، هیچ‌کدام از Navigation Propertyها هم Track نمی‌شوند:
+

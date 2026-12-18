@@ -2,6 +2,7 @@ using DotnetBackend.Api.Common.Authorization;
 using DotnetBackend.Api.Common.Exceptions;
 using DotnetBackend.Application.Carts;
 using DotnetBackend.Application.Categories;
+using DotnetBackend.Application.Common.Interfaces;
 using DotnetBackend.Application.Identity.Interfaces;
 using DotnetBackend.Application.Identity.Interfaces;
 using DotnetBackend.Application.IRoleRepository;
@@ -32,14 +33,15 @@ builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<IRoleRepository, RoleRepository>();
 builder.Services.AddScoped<IInventoryRepository, InventoryRepository>();
 builder.Services.AddScoped<ICartRepository, CartRepository>();
-
-
+builder.Services.AddScoped<IOrderRepository, OrderRepository>();
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 // Add services to the container.
 builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<CategoryService>();
 builder.Services.AddScoped<IdentityService>();
 builder.Services.AddScoped<InventoryService>();
 builder.Services.AddScoped<CartService>();
+builder.Services.AddScoped<OrderService>();
 
 //authoriazation
 builder.Services.AddSingleton<

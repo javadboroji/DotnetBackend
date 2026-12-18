@@ -27,11 +27,6 @@ public class CartRepository : ICartRepository
         _context.Carts.Add(cart);
     }
 
-    public Task SaveChangesAsync(CancellationToken cancellationToken = default)
-    {
-        return _context.SaveChangesAsync(cancellationToken);
-    }
-
     public void AddItem(CartItem item)
     {
         _context.Set<CartItem>().Add(item);

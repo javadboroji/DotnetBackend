@@ -2,8 +2,8 @@ namespace DotnetBackend.Domain.Entities;
 
 public class OrderItem
 {
-    public int Id { get; private set; }
-    public int OrderId { get; private set; }
+    public Guid Id { get; private set; } = Guid.NewGuid();
+    public Guid OrderId { get; private set; }
     public Guid ProductId { get; private set; }
     public string ProductName { get; private set; } = null!;
     public decimal UnitPrice { get; private set; }
@@ -12,9 +12,11 @@ public class OrderItem
 
     private OrderItem() { }
 
-    public OrderItem(int orderId, Guid productId, string productName, decimal unitPrice, int quantity)
+    public OrderItem(Guid orderId, Guid productId, string productName, decimal unitPrice, int quantity)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(orderId);
+        if (orderId == Guid.Empty)
+            throw new ArgumentException("OrderId cannot be empty.", nameof(orderId));
+
         ArgumentOutOfRangeException.ThrowIfNegative(unitPrice);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
 

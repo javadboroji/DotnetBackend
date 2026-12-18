@@ -1,12 +1,15 @@
 using DotnetBackend.Application.Common.Exceptions;
+using DotnetBackend.Application.Common.Interfaces;
 
 public class InventoryService
 {
     private readonly IInventoryRepository _inventoryRepository;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public InventoryService(IInventoryRepository inventoryRepository)
+    public InventoryService(IInventoryRepository inventoryRepository, IUnitOfWork unitOfWork)
     {
         _inventoryRepository = inventoryRepository;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task IncreaseStockAsync(Guid productId, int quantity)
@@ -18,7 +21,7 @@ public class InventoryService
 
         inventory.IncreaseStock(quantity);
 
-        await _inventoryRepository.UpdateAsync(inventory);
+        await _unitOfWork.SaveChangesAsync();
     }
 
     public async Task ReserveStockAsync(Guid productId, int quantity)
@@ -30,7 +33,7 @@ public class InventoryService
 
         inventory.ReserveStock(quantity);
 
-        await _inventoryRepository.UpdateAsync(inventory);
+        await _unitOfWork.SaveChangesAsync();
     }
 
 }

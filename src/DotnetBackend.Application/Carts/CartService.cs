@@ -1,5 +1,6 @@
 using DotnetBackend.Application.Carts.Dtos;
 using DotnetBackend.Application.Common.Exceptions;
+using DotnetBackend.Application.Common.Interfaces;
 using DotnetBackend.Application.Products;
 using DotnetBackend.Domain.Entities;
 
@@ -10,8 +11,11 @@ public class CartService
     private readonly ICartRepository _cartRepository;
     private readonly IProductsRepository _productsRepository;
 
-    public CartService(ICartRepository cartRepository, IProductsRepository productsRepository)
+    private readonly IUnitOfWork _unitOfWork;
+
+    public CartService(ICartRepository cartRepository, IProductsRepository productsRepository, IUnitOfWork unitOfWork)
     {
+        _unitOfWork = unitOfWork;
         _cartRepository = cartRepository;
         _productsRepository = productsRepository;
     }
@@ -42,7 +46,7 @@ public class CartService
                 _cartRepository.AddItem(newItem);
         }
 
-        await _cartRepository.SaveChangesAsync(cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
     }
     public async Task RemoveItemFromCartAsync(Guid userId, Guid productId, CancellationToken cancellationToken = default)
     {
@@ -52,7 +56,7 @@ public class CartService
             throw new NotFoundException("Cart not found.");
         if (!cart.RemoveItem(productId))
             throw new NotFoundException("Item not found in cart.");
-        await _cartRepository.SaveChangesAsync(cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
     }
     public async Task UpdateItemQuantityAsync(Guid userId, Guid productId, int quantity, CancellationToken cancellationToken = default)
@@ -65,7 +69,7 @@ public class CartService
         if (!cart.TryUpdateItemQuantity(productId, quantity))
             throw new NotFoundException("Item not found in cart.");
 
-        await _cartRepository.SaveChangesAsync(cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
     }
 

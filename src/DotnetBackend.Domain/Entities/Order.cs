@@ -2,12 +2,19 @@ namespace DotnetBackend.Domain.Entities;
 
 public class Order
 {
-    public int Id { get; private set; }
+    public Guid Id { get; private set; } = Guid.NewGuid();
     public Guid UserId { get; private set; }
     public decimal TotalPrice { get; private set; }
     public decimal? Discount { get; private set; }
     public OrderStatus Status { get; private set; } = OrderStatus.PendingPayment;
     public DateTime PaymentDeadline { get; private set; }
+    private readonly List<OrderItem> _items = new();
+    public IReadOnlyCollection<OrderItem> Items => _items.AsReadOnly();
+
+    public void AddItem(Product product, int quantity)
+    {
+        _items.Add(new OrderItem(Id, product.Id, product.Name, product.Price, quantity));
+    }
 
     private Order() { }
 
