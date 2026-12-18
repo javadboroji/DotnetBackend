@@ -1,4 +1,4 @@
-using System.Security.Claims;
+using DotnetBackend.Api.Common.Authorization;
 using DotnetBackend.Api.Common.Responses;
 using DotnetBackend.Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
@@ -14,7 +14,7 @@ public class OrdersController(OrderService orderService) : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create(CancellationToken cancellationToken)
     {
-        if (!TryGetUserId(out var userId))
+        if (!User.TryGetUserId(out var userId))
             return Unauthorized();
 
         var order = await orderService.AddOrderAsync(userId, cancellationToken);
@@ -24,7 +24,7 @@ public class OrdersController(OrderService orderService) : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetMyOrders(CancellationToken cancellationToken)
     {
-        if (!TryGetUserId(out var userId))
+        if (!User.TryGetUserId(out var userId))
             return Unauthorized();
 
         var orders = await orderService.GetOrdersByUserIdAsync(userId, cancellationToken);
@@ -34,7 +34,7 @@ public class OrdersController(OrderService orderService) : ControllerBase
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetById(Guid id)
     {
-        if (!TryGetUserId(out var userId))
+        if (!User.TryGetUserId(out var userId))
             return Unauthorized();
 
         var order = await orderService.GetOrderByIdAsync(id);
@@ -43,8 +43,4 @@ public class OrdersController(OrderService orderService) : ControllerBase
 
         return Ok(ApiResponse<Order>.Ok(order));
     }
-
-    private bool TryGetUserId(out Guid userId) =>
-        Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out userId)
-        && userId != Guid.Empty;
 }
